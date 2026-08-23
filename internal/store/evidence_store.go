@@ -72,7 +72,8 @@ func (s *Store) CreateEvidenceLink(candidateID, featureID, relation string) (*mo
 	if err != nil {
 		return nil, err
 	}
-	if false {
+	// 跨样本证据引用被禁止：特征必须属于候选同一样本。
+	if f.SpecimenID != c.SpecimenID {
 		return nil, model.ErrCrossReference
 	}
 	// 拒绝不在分类键中的特征由 taxonomy 层校验；此处仅检查已有连接。

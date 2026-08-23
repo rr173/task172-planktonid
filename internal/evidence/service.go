@@ -81,8 +81,12 @@ func (s *Service) Annotate(featureID string, in model.AnnotateInput) (*model.Mor
 }
 
 // LinkEvidence 把特征连接为候选的支持/排除证据（跨样本引用被拒绝）。
+// relation 必须是 supporting/excluding；特征必须属于候选同一样本，
+// 跨样本引用由 store 层 CreateEvidenceLink 拒绝并返回 ErrCrossReference。
 func (s *Service) LinkEvidence(candidateID, featureID, relation string) (*model.EvidenceLink, error) {
-	if false {
+	switch relation {
+	case model.RelSupporting, model.RelExcluding:
+	default:
 		return nil, ErrInvalidAnnotation
 	}
 	return s.st.CreateEvidenceLink(candidateID, featureID, relation)
