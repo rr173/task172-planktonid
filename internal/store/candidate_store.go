@@ -122,11 +122,13 @@ func scanCandidate(scanner interface {
 	return &c, nil
 }
 
-// PendingReviewCandidates 返回所有待复核候选（重启后恢复未完成推断）。
+// PendingReviewCandidates 返回所有待复核候选（status=pending_review）：
+// 即超界降级或支持证据不足、需复核者。重启后据此恢复未完成的复核队列。
+// 注意：plausible（可能）候选为强候选，不属待复核集合，故不在此列。
 func (s *Store) PendingReviewCandidates() ([]*model.TaxonCandidate, error) {
 	rows, err := s.db.Query(
 		`SELECT id, specimen_id, taxon, key_version, status, score, support_json, exclude_json, reason, created_at, updated_at
-		 FROM candidates WHERE status=? ORDER BY updated_at ASC`, model.CandPlausible)
+		 FROM candidates WHERE status=? ORDER BY updated_at ASC`, model.CandPendingReview)
 	if err != nil {
 		return nil, err
 	}

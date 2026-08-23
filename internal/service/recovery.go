@@ -24,7 +24,7 @@ func (s *Service) Recover() (*RecoveryReport, error) {
 		return nil, err
 	}
 	for _, c := range cands {
-		report.RestoredCandidates = append(report.RestoredCandidates, c.SpecimenID)
+		report.RestoredCandidates = append(report.RestoredCandidates, c.ID)
 	}
 	spcs, _, err := s.Store.ListSpecimens(model.SpecPendingReview, model.Page{Limit: 500, Offset: 0})
 	if err != nil {
