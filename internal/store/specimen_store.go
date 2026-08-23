@@ -70,7 +70,7 @@ func (s *Store) ListSpecimens(status string, page model.Page) ([]*model.Specimen
 	}
 	q := "SELECT id, researcher, station, collected_at, depth_m, sample_desc, status, key_version, rev, created_at, updated_at FROM specimens" +
 		where + " ORDER BY created_at DESC LIMIT ? OFFSET ?"
-	args = append(args, page.Offset, page.Limit)
+	args = append(args, page.Limit, page.Offset)
 	rows, err := s.db.Query(q, args...)
 	if err != nil {
 		return nil, 0, err

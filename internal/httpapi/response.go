@@ -68,11 +68,14 @@ func decode(r *http.Request, v any) error {
 	return json.NewDecoder(r.Body).Decode(v)
 }
 
-// parsePage 从查询参数解析分页。
+// parsePage 从查询参数解析分页。limit/offset 必须原样透传到结果集，
+// 这是分页不变量：声明的 limit/offset 决定返回哪些行，否则证据复核
+// 工作台翻页样本/争议时结果集与 total 不一致。参数名与 model.Page 字段
+// （limit/offset）及 README/handler 文档约定保持一致。
 func parsePage(r *http.Request) model.Page {
 	q := r.URL.Query()
 	p := model.Page{}
-	if v := q.Get("page_size"); v != "" {
+	if v := q.Get("limit"); v != "" {
 		p.Limit = atoi(v)
 	}
 	if v := q.Get("offset"); v != "" {
