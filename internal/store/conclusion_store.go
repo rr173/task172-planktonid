@@ -118,14 +118,22 @@ func (s *Store) SetConclusionStatus(id, to, by string) (*model.Conclusion, error
 	return c, nil
 }
 
-// UpdateConclusionSnapshot 冻结证据快照（发布时写入）。
+// UpdateConclusionSnapshot 冻结证据快照（按结论主键定位行）。
+// id 是结论 ID，而非样本 ID：快照必须落到所属结论行，
+// 否则发布后的结论读回空快照，违反"发布即冻结证据"不变量。
 func (s *Store) UpdateConclusionSnapshot(id string, snap model.Snapshot) error {
 	sJSON, err := marshal(snap)
 	if err != nil {
 		return err
 	}
-	_, err = s.db.Exec(`UPDATE conclusions SET snapshot_json=? WHERE specimen_id=?`, sJSON, id)
-	return err
+	res, err := s.db.Exec(`UPDATE conclusions SET snapshot_json=? WHERE id=?`, sJSON, id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return model.ErrNotFound
+	}
+	return nil
 }
 
 // scanConclusion 从行扫描结论。

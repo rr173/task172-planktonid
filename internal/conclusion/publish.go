@@ -18,8 +18,10 @@ func (s *Service) Publish(id, by string) (*model.Conclusion, error) {
 			return nil, err
 		}
 	}
-	// 复核 -> 发布：冻结最终快照。
-	fresh, err := s.BuildSnapshot(c.SpecimenID, c.KeyVersion+1)
+	// 复核 -> 发布：冻结最终快照。冻结快照绑定结论自身的键版本，
+	// 即发布当时样本已绑定的键版本（与 Draft 期一致）；分类键后续
+	// 发布新版本只产生新轮次，历史快照保持原键版本不变。
+	fresh, err := s.BuildSnapshot(c.SpecimenID, c.KeyVersion)
 	if err != nil {
 		return nil, err
 	}

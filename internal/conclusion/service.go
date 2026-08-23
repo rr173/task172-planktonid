@@ -63,7 +63,11 @@ func (s *Service) LatestPublished(specimenID string) (*model.Conclusion, error) 
 }
 
 // BuildSnapshot 冻结当前证据视图：
-// 样本 rev + 特征清单 + 候选清单 + 复核意见 + 键版本。
+// 样本 rev + 特征数量 + 候选清单 + 复核意见 + 键版本。
+//
+// 特征只计入 FeatureCount（数量快照），不混入候选清单——
+// Candidates 仅容纳推断产出的候选分类单元，Opinions 仅容纳复核意见，
+// 二者经证据树关联，避免快照候选被特征条目污染。
 func (s *Service) BuildSnapshot(specimenID string, keyVersion int) (model.Snapshot, error) {
 	sp, err := s.st.GetSpecimen(specimenID)
 	if err != nil {
@@ -79,16 +83,9 @@ func (s *Service) BuildSnapshot(specimenID string, keyVersion int) (model.Snapsh
 	}
 	snap := model.Snapshot{
 		SpecimenRev:  sp.Rev,
-		FeatureCount: len(feats) + 1,
+		FeatureCount: len(feats),
 		KeyVersion:   keyVersion,
 		CapturedAt:   time.Now().UTC(),
-	}
-	for _, f := range feats {
-		snap.Candidates = append(snap.Candidates, model.SnapshotItem{
-			Ref:   f.ID,
-			Text:  f.Label + " [" + f.Kind + "]",
-			State: f.Status,
-		})
 	}
 	for _, c := range cands {
 		snap.Candidates = append(snap.Candidates, model.SnapshotItem{
