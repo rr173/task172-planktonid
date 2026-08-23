@@ -20,18 +20,23 @@ go run ./cmd/planktonid --smoke-test
 ## 双架构 Docker 验证
 
 ```bash
-bash build_benzhi_docker.sh task172-planktonid linux/amd64
-docker run --rm --platform linux/amd64 task172-planktonid --smoke-test
+bash build_benzhi_docker.sh my-project linux/amd64
+docker run --rm --platform linux/amd64 my-project --smoke-test
 
-bash build_benzhi_docker.sh task172-planktonid linux/arm64
-docker run --rm --platform linux/arm64 task172-planktonid --smoke-test
+bash build_benzhi_docker.sh my-project linux/arm64
+docker run --rm --platform linux/arm64 my-project --smoke-test
 ```
 
 Dockerfile 已设 ENTRYPOINT+CMD，运行只传 `--smoke-test` 标志，
 不要追加路径参数。
 
-## HTTP 服务
+## HTTP 服务与浏览器工作台
 
 `go run ./cmd/planktonid --addr :8080 --db task172-planktonid.db`，
 全部路由以 `/api` 前缀（详见 README.md）。SQLite 文件即数据库，
 可重启恢复全部业务状态。
+
+根路径 `/` 提供实际可访问的证据复核工作台：创建样本观察卡片、
+添加形态特征与测量、按分类键推断候选、查看候选证据树、提交复核意见
+并发布结论；页面只消费同一服务的 `/api` 数据，不使用模拟数据或独立
+前端后端（静态资源由 Go 二进制 go:embed 内嵌）。

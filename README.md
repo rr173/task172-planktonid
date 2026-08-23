@@ -31,6 +31,10 @@ go run ./cmd/planktonid --smoke-test
 go run ./cmd/planktonid --addr :8080 --db task172-planktonid.db
 ```
 
+## 浏览器证据复核工作台
+
+服务根路径 `/` 提供实际可访问的鉴定证据复核页：创建样本观察卡片、添加形态特征与测量、按分类键推断候选、查看候选证据树（支持/排除依据）、提交复核意见并发布结论快照。页面通过同一服务的 `/api` 接口加载数据，不使用模拟数据或独立前后端；静态资源由 Go 二进制通过 `go:embed` 内嵌，单产物部署。
+
 ## API 入口（全部以 /api 前缀）
 
 - 样本：`POST/GET /api/specimens`、`GET/PATCH /api/specimens/{id}`、
