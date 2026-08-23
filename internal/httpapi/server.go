@@ -23,6 +23,9 @@ func NewServer(svc *service.Service) *Server {
 
 // routes 注册所有 /api 路由。
 func (s *Server) routes() {
+	// 浏览器鉴定复核工作台（根路径）
+	s.mux.HandleFunc("GET /", s.handleWorkspace)
+	s.mux.HandleFunc("GET /workspace.js", s.handleWorkspaceScript)
 	// 样本
 	s.mux.HandleFunc("POST /api/specimens", s.handleCreateSpecimen)
 	s.mux.HandleFunc("GET /api/specimens", s.handleListSpecimens)
