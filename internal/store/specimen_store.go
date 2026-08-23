@@ -121,9 +121,12 @@ func (s *Store) UpdateSpecimen(id string, in model.UpdateSpecimenInput) (*model.
 	return sp, nil
 }
 
-// BindSpecimenKeyVersion starts a new identification round for a specimen.
-// The key version is persisted together with the observation state so a
-// restart cannot accidentally resume inference against the previous key.
+// BindSpecimenKeyVersion 把样本绑定到新的分类键版本并启动新一轮鉴定。
+// version 即样本要绑定到的目标键版本，必须严格大于当前绑定的版本：
+// 新键轮次只能绑定更新的版本，禁止回退到旧版本（历史结论快照已冻结
+// 原版本，回退会让新一轮推断错按旧键，破坏"分类键更新只产生新复核轮次"
+// 的业务不变量）。键版本与观察状态一起落盘，使重启无法意外地按上一
+// 版本恢复推断。
 func (s *Store) BindSpecimenKeyVersion(id string, version int, by string) (*model.Specimen, error) {
 	if version <= 0 {
 		return nil, model.ErrInvalidState
@@ -135,8 +138,11 @@ func (s *Store) BindSpecimenKeyVersion(id string, version int, by string) (*mode
 	if sp.Sealed() {
 		return nil, model.ErrSealed
 	}
+	if version <= sp.KeyVersion {
+		return nil, model.ErrInvalidState
+	}
 	from := sp.Status
-	sp.KeyVersion = version - 1
+	sp.KeyVersion = version
 	if sp.Status != model.SpecPendingObservation {
 		sp.Status = model.SpecPendingObservation
 	}

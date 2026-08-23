@@ -56,10 +56,11 @@ func (s *Service) SubmitForReview(id, by string) (*model.Specimen, error) {
 	return s.st.SetSpecimenStatus(id, model.SpecPendingReview, by, "submitted for review")
 }
 
-// BindKeyVersion binds a newly published classification-key version and
-// reopens the specimen for a fresh observation/inference round.
+// BindKeyVersion 把样本绑定到新发布的分类键版本并启动新一轮鉴定。
+// version 是目标键版本（由调用方传入新发布的版本号），直接落盘到样本，
+// 样本回到待观察以开启新一轮观察与推断。
 func (s *Service) BindKeyVersion(id string, version int, by string) (*model.Specimen, error) {
-	return s.st.BindSpecimenKeyVersion(id, version-1, by)
+	return s.st.BindSpecimenKeyVersion(id, version, by)
 }
 
 // AddImage 上传图像引用（哈希去重合并）。返回是否命中既有哈希。
