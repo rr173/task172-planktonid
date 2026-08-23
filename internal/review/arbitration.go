@@ -15,7 +15,8 @@ func (s *Service) Arbitrate(disputeID string, in model.ArbitrateInput) (*model.D
 	if err != nil {
 		return nil, nil, err
 	}
-	if d.Status == model.DisputeOpen {
+	// 只有未决争议可裁定，已裁定（resolved/dismissed）禁止重复裁定。
+	if d.Status != model.DisputeOpen {
 		return nil, nil, model.ErrInvalidState
 	}
 	resolved, err := s.st.ResolveDispute(disputeID, in.Arbitrator, in.Resolution, model.DisputeResolved)

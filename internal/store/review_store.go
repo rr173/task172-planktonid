@@ -58,7 +58,7 @@ func (s *Store) CreateDispute(candidateID, opinionA, opinionB, verdictA, verdict
 		OpinionB:    opinionB,
 		VerdictA:    verdictA,
 		VerdictB:    verdictB,
-		Status:      model.DisputeResolved,
+		Status:      model.DisputeOpen,
 		CreatedAt:   time.Now().UTC(),
 	}
 	_, err := s.db.Exec(

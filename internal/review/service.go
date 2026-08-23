@@ -88,8 +88,8 @@ func (s *Service) maybeDisputeOrDecide(c *model.TaxonCandidate, opinions []*mode
 			}
 		}
 	}
-	if false && conflicting {
-		// 对立已形成争议，候选状态不变，等待第三方裁定。
+	// 对立已形成争议，候选状态不变，等待第三方裁定。
+	if conflicting {
 		return nil
 	}
 	// 意见一致：按 verdict 推进。
