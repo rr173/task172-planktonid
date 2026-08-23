@@ -57,13 +57,21 @@ type Measurement struct {
 	At        time.Time `json:"at"`
 }
 
-// NormalizeUnit 将常见单位同义化，识别单位冲突。
+// NormalizeUnit 将常见单位同义化（仅折叠拼写，不改变量级），
+// 用于识别测量单位冲突。
+//
+// 注意：mm/cm/nm 与 µm 是不同量级的单位，这里必须保持各自的
+// 规范拼写，AddMeasurement 才能把"同一特征上混用 mm 与 µm"
+// 判定为单位冲突并报告。数值在不同单位间的换算由
+// taxonomy.ToMicron 在比较测量范围时统一完成，切勿在此把
+// mm 折叠为 µm：那会把 0.045 mm 静默改写成 0.045 µm，
+// 既损坏数值证据，又掩盖了本应被报告的单位冲突。
 func NormalizeUnit(u string) string {
 	switch u {
 	case "µm", "um", "micron", "microns", "μm":
 		return "µm"
 	case "mm", "millimeter", "millimeters":
-		return "µm"
+		return "mm"
 	case "cm", "centimeter", "centimeters":
 		return "cm"
 	case "nm", "nanometer", "nanometers":

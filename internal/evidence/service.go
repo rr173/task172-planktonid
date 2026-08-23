@@ -47,26 +47,31 @@ func (s *Service) AddMeasurement(featureID string, in model.AddMeasurementInput)
 	if err != nil {
 		return nil, false, err
 	}
-	if f.Status == model.FeatMeasurementConflict {
-		// 已处于冲突状态，仍允许追加测量用于复核。
-	}
 	unit := model.NormalizeUnit(in.Unit)
+	// 单位冲突 = 同一特征上既有测量与新测量使用了不同单位。
+	// 遍历既有测量寻找与新单位不同的那一条；任一不同即构成混合单位。
+	conflict := f.Status == model.FeatMeasurementConflict
+	var clashUnit string
 	for _, m := range f.Measurements {
-		if m.Unit == unit {
-			// 单位冲突：标记并返回冲突提示。
-			if f.Status != model.FeatMeasurementConflict {
-				_, _ = s.st.AnnotateFeature(featureID, model.AnnotateInput{
-					Status: model.FeatMeasurementConflict,
-					By:     in.Measurer,
-					Note:   "测量单位冲突: " + m.Unit + " vs " + unit,
-				})
-			}
-			m, err := s.st.AddMeasurement(featureID, in)
-			return m, true, err
+		if m.Unit != unit {
+			conflict = true
+			clashUnit = m.Unit
+			break
 		}
 	}
+	if conflict && f.Status != model.FeatMeasurementConflict {
+		other := clashUnit
+		if other == "" {
+			other = unit
+		}
+		_, _ = s.st.AnnotateFeature(featureID, model.AnnotateInput{
+			Status: model.FeatMeasurementConflict,
+			By:     in.Measurer,
+			Note:   "测量单位冲突: " + other + " vs " + unit,
+		})
+	}
 	m, err := s.st.AddMeasurement(featureID, in)
-	return m, false, err
+	return m, conflict, err
 }
 
 // Annotate 标注特征为支持/排除（标注状态必须合法）。

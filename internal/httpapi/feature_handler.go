@@ -55,7 +55,9 @@ func (s *Server) handleAddMeasurement(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, err)
 		return
 	}
-	writeCreated(w, map[string]any{"measurement": m, "unit_conflict": false})
+	// 混合测量单位必须由 API 报告：返回 AddMeasurement 的真实冲突判定，
+	// 而不是常量 false，否则特征已标记 measurement_conflict 而前端无感。
+	writeCreated(w, map[string]any{"measurement": m, "unit_conflict": conflict})
 }
 
 // handleAnnotateFeature POST /api/features/{id}/annotate
