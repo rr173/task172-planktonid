@@ -56,6 +56,12 @@ func (s *Service) SubmitForReview(id, by string) (*model.Specimen, error) {
 	return s.st.SetSpecimenStatus(id, model.SpecPendingReview, by, "submitted for review")
 }
 
+// BindKeyVersion binds a newly published classification-key version and
+// reopens the specimen for a fresh observation/inference round.
+func (s *Service) BindKeyVersion(id string, version int, by string) (*model.Specimen, error) {
+	return s.st.BindSpecimenKeyVersion(id, version, by)
+}
+
 // AddImage 上传图像引用（哈希去重合并）。返回是否命中既有哈希。
 func (s *Service) AddImage(id, hash, fileName string, size int64, uploader string) (*model.ImageRef, bool, error) {
 	sp, err := s.st.GetSpecimen(id)

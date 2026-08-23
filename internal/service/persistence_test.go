@@ -70,3 +70,46 @@ func TestPersistenceAcrossReopen(t *testing.T) {
 		t.Fatalf("recover: %v", err)
 	}
 }
+
+func TestNewKeyRoundBindsVersionAndReopensSpecimen(t *testing.T) {
+	st, err := store.Open(t.TempDir() + "/round.db")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	svc := New(st)
+	key, err := svc.Taxonomy.CreateKey(model.CreateKeyInput{
+		Name:  "round key",
+		Group: "测试",
+		Rules: []model.KeyRule{{Taxon: "甲属", SupportKinds: []string{"shell"}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sp, err := svc.Specimens.Create(model.CreateSpecimenInput{
+		Researcher:  "tester",
+		Station:     "T02",
+		CollectedAt: time.Now().Add(-time.Hour),
+		DepthM:      5,
+	}, key.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Specimens.SubmitForReview(sp.ID, "tester"); err != nil {
+		t.Fatal(err)
+	}
+	newKey, _, err := svc.NewKeyRound(sp.ID, key.ID, model.CreateKeyVersionInput{
+		Name:  "round key v2",
+		Rules: []model.KeyRule{{Taxon: "乙属", SupportKinds: []string{"shell"}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := svc.Specimens.Get(sp.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.KeyVersion != newKey.Version || got.Status != model.SpecPendingObservation {
+		t.Fatalf("new round binding mismatch: key=%d status=%s want key=%d status=%s", got.KeyVersion, got.Status, newKey.Version, model.SpecPendingObservation)
+	}
+}

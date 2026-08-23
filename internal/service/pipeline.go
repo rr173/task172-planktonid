@@ -26,12 +26,9 @@ func (s *Service) NewKeyRound(specimenID, keyID string, in model.CreateKeyVersio
 		}
 	}
 	// 样本绑定新键版本，回到待观察以启动新一轮。
-	sp, err := s.Specimens.Get(specimenID)
-	if err != nil {
+	if _, err := s.Specimens.BindKeyVersion(specimenID, key.Version, "system:new-key-round"); err != nil {
 		return key, nil, err
 	}
-	_ = sp
-	// 注意：样本键版本通过状态流转提交时绑定；此处直接执行新轮次推断。
 	cands, notes, err := s.Taxonomy.Infer(specimenID, keyID)
 	if err != nil {
 		return key, nil, err

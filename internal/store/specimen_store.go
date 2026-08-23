@@ -121,6 +121,37 @@ func (s *Store) UpdateSpecimen(id string, in model.UpdateSpecimenInput) (*model.
 	return sp, nil
 }
 
+// BindSpecimenKeyVersion starts a new identification round for a specimen.
+// The key version is persisted together with the observation state so a
+// restart cannot accidentally resume inference against the previous key.
+func (s *Store) BindSpecimenKeyVersion(id string, version int, by string) (*model.Specimen, error) {
+	if version <= 0 {
+		return nil, model.ErrInvalidState
+	}
+	sp, err := s.GetSpecimen(id)
+	if err != nil {
+		return nil, err
+	}
+	if sp.Sealed() {
+		return nil, model.ErrSealed
+	}
+	from := sp.Status
+	sp.KeyVersion = version
+	if sp.Status != model.SpecPendingObservation {
+		sp.Status = model.SpecPendingObservation
+	}
+	sp.Rev++
+	sp.UpdatedAt = time.Now().UTC()
+	if _, err := s.db.Exec(
+		`UPDATE specimens SET key_version=?, status=?, rev=?, updated_at=? WHERE id=?`,
+		sp.KeyVersion, sp.Status, sp.Rev, fmtTime(sp.UpdatedAt), id,
+	); err != nil {
+		return nil, err
+	}
+	s.AppendAudit("specimen", id, from, sp.Status, by, "bind classification key version")
+	return sp, nil
+}
+
 // SetSpecimenStatus 状态机流转：先校验合法性，再更新并记录审计。
 func (s *Store) SetSpecimenStatus(id, to, by, note string) (*model.Specimen, error) {
 	sp, err := s.GetSpecimen(id)
