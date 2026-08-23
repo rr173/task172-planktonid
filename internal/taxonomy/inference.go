@@ -120,10 +120,13 @@ func checkRange(f *model.MorphologicalFeature, rule model.KeyRule) (string, bool
 			continue
 		}
 		for _, m := range f.Measurements {
-			v := m.Value
+			// 测量值先按其原始单位换算为微米，再与键的微米区间比较。
+			// 毫米测量必须遵循微米范围：未换算直接比较会让
+			// 1 mm 被当作 1 µm，静默漏判超界。
+			v := ToMicron(m.Value, m.Unit)
 			if v < rg.Min || v > rg.Max {
-				return fmt.Sprintf("%s 测量 %s = %.2f µm 超出 [%.2f, %.2f]",
-					f.Label, rg.Kind, v, rg.Min, rg.Max), true
+				return fmt.Sprintf("%s 测量 %s = %.2f %s (= %.2f µm) 超出 [%.2f, %.2f]",
+					f.Label, rg.Kind, m.Value, m.Unit, v, rg.Min, rg.Max), true
 			}
 		}
 	}

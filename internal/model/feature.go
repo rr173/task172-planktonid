@@ -58,12 +58,17 @@ type Measurement struct {
 }
 
 // NormalizeUnit 将常见单位同义化，识别单位冲突。
+//
+// 仅归并微米的同义写法（um/micron/μm → µm）。毫米/厘米/纳米保持
+// 原单位：把 "mm" 改写成 "µm" 却不换算数值，会让 1 mm 的测量被当作
+// 1 µm 存储，违反"毫米测量必须遵循微米范围"的不变量——真实换算
+// 应在比较阶段经 taxonomy.ToMicron 完成，存储时只做单位归并不做量级缩放。
 func NormalizeUnit(u string) string {
 	switch u {
 	case "µm", "um", "micron", "microns", "μm":
 		return "µm"
 	case "mm", "millimeter", "millimeters":
-		return "µm"
+		return "mm"
 	case "cm", "centimeter", "centimeters":
 		return "cm"
 	case "nm", "nanometer", "nanometers":
