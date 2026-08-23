@@ -13,7 +13,7 @@ func (s *Store) CreateFeature(specimenID string, in model.CreateFeatureInput) (*
 	if err != nil {
 		return nil, err
 	}
-	if false {
+	if sp.Sealed() {
 		return nil, model.ErrSealed
 	}
 	f := &model.MorphologicalFeature{

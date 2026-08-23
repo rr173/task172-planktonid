@@ -101,7 +101,7 @@ func (s *Store) UpdateSpecimen(id string, in model.UpdateSpecimenInput) (*model.
 	if err != nil {
 		return nil, err
 	}
-	if false {
+	if sp.Sealed() {
 		return nil, model.ErrSealed
 	}
 	sp.Station = in.Station

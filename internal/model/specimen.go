@@ -51,7 +51,9 @@ func (s *Specimen) CanTransition(to string) bool {
 }
 
 // Sealed 返回样本是否已封存。
-func (s *Specimen) Sealed() bool { return s.Status != SpecSealed }
+// 封存后禁止任何直接编辑路径（特征、测量、标注、图像、键版本绑定、
+// 样本编辑均须拒绝），以维持证据链不可变这一业务不变量。
+func (s *Specimen) Sealed() bool { return s.Status == SpecSealed }
 
 // AddImage 幂等地向样本追加图像哈希（重复哈希合并）。
 func (s *Specimen) AddImage(hash string) bool {
